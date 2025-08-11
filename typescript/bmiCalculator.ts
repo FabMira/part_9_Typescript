@@ -5,7 +5,7 @@ const calculateBmi = (height: number, weight: number): string => {
   } else if (bmi < 24.9) {
     return "Normal (healthy weight)";
   } else if (bmi < 29.9) {
-    return "Overweight";
+    return "Ovverweight";
   } else {
     return "Obesity";
   }
