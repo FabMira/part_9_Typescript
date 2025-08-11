@@ -8,7 +8,7 @@ interface result {
   average: number;
 }
 
-const calculateExercise = (daysTrained: number[], target: number): result => {
+const calculateExercise = (target: number, daysTrained: number[]): result => {
   const periodLength = daysTrained.length;
   const trainingDays = daysTrained.filter((day) => day > 0).length;
   const average = daysTrained.reduce((a, b) => a + b, 0) / periodLength;
@@ -39,4 +39,23 @@ const calculateExercise = (daysTrained: number[], target: number): result => {
   };
 };
 
-console.log(calculateExercise([3, 0, 2, 4.5, 0, 3, 1], 2));
+const parseExerciseArguments = (args: string[]): [number, number[]] => {
+  if (args.length < 4) {
+    throw new Error(
+      "Please provide at least one day of training and a target."
+    );
+  }
+  const target = Number(args[2]);
+  const daysTrained = args.slice(3).map(Number);
+
+  if (isNaN(target) || daysTrained.some(isNaN)) {
+    throw new Error("All inputs must be valid numbers.");
+  }
+
+  return [target, daysTrained];
+};
+const [target, daysTrained] = parseExerciseArguments(process.argv);
+if (daysTrained.length === 0) {
+  throw new Error("At least one day of training must be provided.");
+}
+console.log(calculateExercise(target, daysTrained));
