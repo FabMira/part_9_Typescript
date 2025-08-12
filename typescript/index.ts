@@ -6,9 +6,8 @@ app.get("/Hello", (_req, res) => {
   res.send("Hello Full Stack!");
 });
 
-app.get("/bmi", (req, res) => {
-  const height = Number(req.query.height);
-  const weight = Number(req.query.weight);
+app.post("/bmi", (req, res) => {
+  const { height, weight } = req.body;
   if (isNaN(height) || isNaN(weight)) {
     return res.status(400).send({ error: "malformatted parameters" });
   }
