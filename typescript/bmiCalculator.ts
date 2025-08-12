@@ -24,5 +24,9 @@ const parseArguments = (args: string[]): [number, number] => {
   }
   return [height, weight];
 };
-const [height, weight] = parseArguments(process.argv);
-console.log(calculateBmi(height, weight));
+if (require.main === module) {
+  const [height, weight] = parseArguments(process.argv);
+  console.log(calculateBmi(height, weight));
+}
+
+export { calculateBmi };
