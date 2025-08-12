@@ -8,10 +8,13 @@ interface result {
   average: number;
 }
 
-const calculateExercise = (target: number, daysTrained: number[]): result => {
-  const periodLength = daysTrained.length;
-  const trainingDays = daysTrained.filter((day) => day > 0).length;
-  const average = daysTrained.reduce((a, b) => a + b, 0) / periodLength;
+const calculateExercise = (
+  target: number,
+  dailyExercises: number[]
+): result => {
+  const periodLength = dailyExercises.length;
+  const trainingDays = dailyExercises.filter((day) => day > 0).length;
+  const average = dailyExercises.reduce((a, b) => a + b, 0) / periodLength;
 
   const success = average >= target;
   let rating: number;
@@ -54,8 +57,13 @@ const parseExerciseArguments = (args: string[]): [number, number[]] => {
 
   return [target, daysTrained];
 };
-const [target, daysTrained] = parseExerciseArguments(process.argv);
-if (daysTrained.length === 0) {
-  throw new Error("At least one day of training must be provided.");
+
+if (require.main === module) {
+  const [target, daysTrained] = parseExerciseArguments(process.argv);
+  if (daysTrained.length === 0) {
+    throw new Error("At least one day of training must be provided.");
+  }
+  console.log(calculateExercise(target, daysTrained));
 }
-console.log(calculateExercise(target, daysTrained));
+
+export { calculateExercise };
