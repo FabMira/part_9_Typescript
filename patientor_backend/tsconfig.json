@@ -1,0 +1,16 @@
+{
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "build"],
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./build/",
+    "module": "commonjs",
+    "target": "ES6",
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "strict": true
+  }
+}
