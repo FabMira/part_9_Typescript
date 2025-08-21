@@ -15,9 +15,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const uuid_1 = require("uuid");
-const patients_data_json_1 = __importDefault(require("../data/patients_data.json"));
+const patients_data_1 = __importDefault(require("../data/patients_data"));
 const id = (0, uuid_1.v1)();
-const patientes = patients_data_json_1.default;
+const patientes = patients_data_1.default;
 const getAllPatients = () => {
     return patientes.map((_a) => {
         var { ssn } = _a, rest = __rest(_a, ["ssn"]);

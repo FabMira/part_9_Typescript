@@ -1,5 +1,5 @@
 import { v1 as uuid } from "uuid";
-import patientsData from "../data/patients_data.json";
+import patientsData from "../data/patients_data";
 import { Patient, PatientWOSsn, NewPatient } from "../types";
 
 const id = uuid();

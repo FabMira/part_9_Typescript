@@ -1,4 +1,4 @@
-import diagnoseData from "../data/diagnoses_data.json";
+import diagnoseData from "../data/diagnoses_data";
 import { Diagnose } from "../types";
 
 const diagnoses: Diagnose[] = diagnoseData;

@@ -5,19 +5,23 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const patientsService_1 = __importDefault(require("../services/patientsService"));
+const utils_1 = __importDefault(require("../utils"));
 const router = express_1.default.Router();
 router.get("/", (_req, res) => {
     res.json(patientsService_1.default.getAllPatients());
 });
 router.post("/", (req, res) => {
-    const { name, dateOfBirth, ssn, gender, occupation } = req.body;
-    const addPatient = patientsService_1.default.addPatient({
-        name,
-        dateOfBirth,
-        ssn,
-        gender,
-        occupation,
-    });
-    res.json(addPatient);
+    try {
+        const newPatient = (0, utils_1.default)(req.body);
+        const addPatient = patientsService_1.default.addPatient(newPatient);
+        res.json(addPatient);
+    }
+    catch (error) {
+        let errorMessage = "Something went wrong.";
+        if (error instanceof Error) {
+            errorMessage += " Error: " + error.message;
+        }
+        res.status(400).send(errorMessage);
+    }
 });
 exports.default = router;
