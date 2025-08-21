@@ -1,6 +1,8 @@
+import { v1 as uuid } from "uuid";
 import patientsData from "../data/patients_data.json";
-import { Patient, PatientWOSsn } from "../types";
+import { Patient, PatientWOSsn, NewPatient } from "../types";
 
+const id = uuid();
 const patientes: Patient[] = patientsData;
 
 const getAllPatients = (): PatientWOSsn[] => {
@@ -9,6 +11,16 @@ const getAllPatients = (): PatientWOSsn[] => {
   });
 };
 
+const addPatient = (patient: NewPatient): Patient => {
+  const newPatient: Patient = {
+    id,
+    ...patient,
+  };
+  patientes.push(newPatient);
+  return newPatient;
+};
+
 export default {
   getAllPatients,
+  addPatient,
 };
