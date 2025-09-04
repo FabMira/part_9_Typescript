@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { DiaryEntry, NonSensitiveDiaryEntry } from "../types";
+import type { NewDiaryEntry, NonSensitiveDiaryEntry } from "../types";
 
 import { apiBaseUrl } from "../constants";
 
@@ -10,8 +10,8 @@ const getAll = async () => {
   return data;
 };
 
-const create = async (object: DiaryEntry) => {
-  const { data } = await axios.post<DiaryEntry>(
+const create = async (object: NewDiaryEntry) => {
+  const { data } = await axios.post<NewDiaryEntry>(
     `${apiBaseUrl}/diaries`,
     object
   );
