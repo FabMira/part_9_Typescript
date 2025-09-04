@@ -11,12 +11,19 @@ const getAll = async () => {
 };
 
 const create = async (object: NewDiaryEntry) => {
+  // try {
   const { data } = await axios.post<NewDiaryEntry>(
     `${apiBaseUrl}/diaries`,
     object
   );
-
   return data;
+  // } catch (error) {
+  //   if (axios.isAxiosError(error)) {
+  //     return error.response?.data;
+  //   } else {
+  //     console.error(error);
+  //   }
+  // }
 };
 
 export default {

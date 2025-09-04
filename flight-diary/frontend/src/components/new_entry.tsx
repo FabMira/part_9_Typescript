@@ -1,11 +1,14 @@
 const NewEntry = ({
   handleSubmit,
+  errorMessage,
 }: {
   handleSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  errorMessage: string | "";
 }) => {
   return (
     <div>
       <h2>Add new entry</h2>
+      {errorMessage && <p style={{ color: "red" }}>{errorMessage}</p>}
       <form onSubmit={handleSubmit}>
         <div>
           date
