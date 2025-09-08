@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Male, Female } from "@mui/icons-material";
 
 import patientService from "../../services/patients";
-import { Patient } from "../../types";
+import diagnosesService from "../../services/diagnoses";
+import { Diagnosis, Patient } from "../../types";
 
 interface Props {
   patientId: string;
@@ -10,6 +11,7 @@ interface Props {
 
 const PatientInfoPage = ({ patientId }: Props) => {
   const [patient, setPatient] = useState<Patient | null>(null);
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
 
   useEffect(() => {
     const fetchPatient = async () => {
@@ -18,6 +20,15 @@ const PatientInfoPage = ({ patientId }: Props) => {
     };
     void fetchPatient();
   }, [patientId]);
+
+  useEffect(() => {
+    const fetchDiagnoses = async () => {
+      const diagnoses = await diagnosesService.getAll();
+      console.log(diagnoses);
+      setDiagnoses(diagnoses);
+    };
+    void fetchDiagnoses();
+  }, []);
 
   return (
     <div>
@@ -48,7 +59,10 @@ const PatientInfoPage = ({ patientId }: Props) => {
                     <ul>
                       {entry.diagnosisCodes &&
                         entry.diagnosisCodes.map((code) => (
-                          <li key={code}>{code}</li>
+                          <li key={code}>
+                            {code} -{" "}
+                            {diagnoses.find((d) => d.code === code)?.name}
+                          </li>
                         ))}
                     </ul>
                   </div>
