@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import { Male, Female } from "@mui/icons-material";
+
+import patientService from "../../services/patients";
+import { Patient } from "../../types";
+
+interface Props {
+  patientId: string;
+}
+
+const PatientInfoPage = ({ patientId }: Props) => {
+  const [patient, setPatient] = useState<Patient | null>(null);
+
+  useEffect(() => {
+    const fetchPatient = async () => {
+      const patient = await patientService.getPatient(patientId);
+      setPatient(patient);
+    };
+    void fetchPatient();
+  }, [patientId]);
+
+  return (
+    <div>
+      {patient ? (
+        <div>
+          <h2>
+            {patient.name}{" "}
+            {patient.gender === "male" ? (
+              <Male />
+            ) : patient.gender === "female" ? (
+              <Female />
+            ) : null}
+          </h2>
+          <p>SSN: {patient.ssn}</p>
+          <p>Occupation: {patient.occupation}</p>
+          {/* Add more patient details as needed */}
+        </div>
+      ) : (
+        <p>Loading patient information...</p>
+      )}
+    </div>
+  );
+};
+
+export default PatientInfoPage;
