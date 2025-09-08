@@ -2,10 +2,10 @@ import { v1 as uuid } from "uuid";
 import patientsData from "../data/patients_data";
 import { Patient, PatientWOSsn, NewPatient } from "../types";
 
-const patientes: Patient[] = patientsData;
+const patients: Patient[] = patientsData;
 
 const getAllPatients = (): PatientWOSsn[] => {
-  return patientes.map(({ ssn: _ssn, ...rest }) => {
+  return patients.map(({ ssn: _ssn, ...rest }) => {
     return rest;
   });
 };
@@ -15,12 +15,12 @@ const addPatient = (patient: NewPatient): Patient => {
     id: uuid(),
     ...patient,
   };
-  patientes.push(newPatient);
+  patients.push(newPatient);
   return newPatient;
 };
 
 const getPatient = (id: string): Patient | undefined => {
-  const patient = patientes.find((p) => p.id === id);
+  const patient = patients.find((p) => p.id === id);
   return patient;
 };
 
