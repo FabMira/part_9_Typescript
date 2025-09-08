@@ -34,6 +34,28 @@ const PatientInfoPage = ({ patientId }: Props) => {
           <p>SSN: {patient.ssn}</p>
           <p>Occupation: {patient.occupation}</p>
           {/* Add more patient details as needed */}
+          <div>
+            <h3>entries</h3>
+            {patient.entries.length === 0 ? (
+              <p>No entries found</p>
+            ) : (
+              patient.entries.map((entry) => {
+                return (
+                  <div key={entry.id}>
+                    <p>
+                      {entry.date} {entry.description}
+                    </p>
+                    <ul>
+                      {entry.diagnosisCodes &&
+                        entry.diagnosisCodes.map((code) => (
+                          <li key={code}>{code}</li>
+                        ))}
+                    </ul>
+                  </div>
+                );
+              })
+            )}
+          </div>
         </div>
       ) : (
         <p>Loading patient information...</p>
