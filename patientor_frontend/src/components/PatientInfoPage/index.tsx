@@ -4,6 +4,10 @@ import { Male, Female } from "@mui/icons-material";
 import patientService from "../../services/patients";
 import diagnosesService from "../../services/diagnoses";
 import { Diagnosis, Patient } from "../../types";
+import HospitalEntry from "../Entries/HospitalEntry";
+import HealthcheckEntry from "../Entries/HealthcheckEntry";
+import OccupationalHealthCareEntry from "../Entries/OccupationalHealthCareEntry";
+import "./PatientInfoPage.css";
 
 interface Props {
   patientId: string;
@@ -30,6 +34,12 @@ const PatientInfoPage = ({ patientId }: Props) => {
     void fetchDiagnoses();
   }, []);
 
+  const assertNever = (value: never): never => {
+    throw new Error(
+      `Unhandled discriminated union member: ${JSON.stringify(value)}`
+    );
+  };
+
   return (
     <div>
       {patient ? (
@@ -45,31 +55,43 @@ const PatientInfoPage = ({ patientId }: Props) => {
           <p>SSN: {patient.ssn}</p>
           <p>Occupation: {patient.occupation}</p>
           {/* Add more patient details as needed */}
-          <div>
-            <h3>entries</h3>
-            {patient.entries.length === 0 ? (
-              <p>No entries found</p>
-            ) : (
-              patient.entries.map((entry) => {
-                return (
-                  <div key={entry.id}>
-                    <p>
-                      {entry.date} {entry.description}
-                    </p>
-                    <ul>
-                      {entry.diagnosisCodes &&
-                        entry.diagnosisCodes.map((code) => (
-                          <li key={code}>
-                            {code} -{" "}
-                            {diagnoses.find((d) => d.code === code)?.name}
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                );
-              })
-            )}
-          </div>
+          <h3>entries</h3>
+          {patient.entries.length === 0 ? (
+            <p>No entries found</p>
+          ) : (
+            <div>
+              {patient.entries.map((entry) => {
+                switch (entry.type) {
+                  case "Hospital":
+                    return (
+                      <HospitalEntry
+                        key={entry.id}
+                        patient={patient}
+                        diagnoses={diagnoses}
+                      />
+                    );
+                  case "HealthCheck":
+                    return (
+                      <HealthcheckEntry
+                        key={entry.id}
+                        entries={[entry]}
+                        diagnoses={diagnoses}
+                      />
+                    );
+                  case "OccupationalHealthcare":
+                    return (
+                      <OccupationalHealthCareEntry
+                        key={entry.id}
+                        entries={[entry]}
+                        diagnoses={diagnoses}
+                      />
+                    );
+                  default:
+                    return assertNever(entry);
+                }
+              })}
+            </div>
+          )}
         </div>
       ) : (
         <p>Loading patient information...</p>

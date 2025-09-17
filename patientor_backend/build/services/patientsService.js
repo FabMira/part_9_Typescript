@@ -16,20 +16,24 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const uuid_1 = require("uuid");
 const patients_data_1 = __importDefault(require("../data/patients_data"));
-const id = (0, uuid_1.v1)();
-const patientes = patients_data_1.default;
+const patients = patients_data_1.default;
 const getAllPatients = () => {
-    return patientes.map((_a) => {
-        var { ssn } = _a, rest = __rest(_a, ["ssn"]);
+    return patients.map((_a) => {
+        var { ssn: _ssn } = _a, rest = __rest(_a, ["ssn"]);
         return rest;
     });
 };
 const addPatient = (patient) => {
-    const newPatient = Object.assign({ id }, patient);
-    patientes.push(newPatient);
+    const newPatient = Object.assign({ id: (0, uuid_1.v1)() }, patient);
+    patients.push(newPatient);
     return newPatient;
+};
+const getPatient = (id) => {
+    const patient = patients.find((p) => p.id === id);
+    return patient;
 };
 exports.default = {
     getAllPatients,
     addPatient,
+    getPatient,
 };
