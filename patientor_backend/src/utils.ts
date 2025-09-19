@@ -1,4 +1,10 @@
-import { NewPatient, Gender } from "./types";
+import {
+  NewPatient,
+  Gender,
+  Entry,
+  Diagnosis,
+  HealthCheckRating,
+} from "./types";
 
 const toNewPatient = (object: unknown): NewPatient => {
   if (!object || typeof object !== "object") {
@@ -75,4 +81,154 @@ const isGender = (param: string): param is Gender => {
     .includes(param);
 };
 
-export default toNewPatient;
+const toNewEntry = (object: unknown): Omit<Entry, "id"> => {
+  if (!object || typeof object !== "object") {
+    throw new Error("Incorrect or missing data");
+  }
+
+  if (
+    "type" in object &&
+    "date" in object &&
+    "description" in object &&
+    "specialist" in object
+  ) {
+    const baseEntry = {
+      date: parseDate(object.date),
+      description: parseDescription(object.description),
+      specialist: parseSpecialist(object.specialist),
+      diagnosisCodes: parseDiagnosisCodes(object),
+    };
+
+    switch (object.type) {
+      case "Hospital":
+        if ("discharge" in object) {
+          return {
+            ...baseEntry,
+            type: "Hospital" as const,
+            discharge: parseDischarge(object.discharge),
+          } as Omit<Entry, "id">;
+        }
+        throw new Error("Missing discharge information for Hospital entry");
+
+      case "HealthCheck":
+        if ("healthCheckRating" in object) {
+          return {
+            ...baseEntry,
+            type: "HealthCheck" as const,
+            healthCheckRating: parseHealthCheckRating(object.healthCheckRating),
+          } as Omit<Entry, "id">;
+        }
+        throw new Error("Missing healthCheckRating for HealthCheck entry");
+
+      case "OccupationalHealthcare":
+        if ("employerName" in object) {
+          return {
+            ...baseEntry,
+            type: "OccupationalHealthcare" as const,
+            employerName: parseEmployerName(object.employerName),
+            sickLeave:
+              "sickLeave" in object
+                ? parseSickLeave(object.sickLeave)
+                : undefined,
+          } as Omit<Entry, "id">;
+        }
+        throw new Error(
+          "Missing employerName for OccupationalHealthcare entry"
+        );
+
+      default:
+        throw new Error("Invalid entry type");
+    }
+  }
+  throw new Error("Incorrect data: some fields are missing");
+};
+
+function parseDate(date: unknown): string {
+  if (!date || !isString(date)) {
+    throw new Error("Incorrect or missing date");
+  }
+
+  return date;
+}
+
+function parseDescription(description: unknown): string {
+  if (!description || !isString(description)) {
+    throw new Error("Incorrect or missing description");
+  }
+
+  return description;
+}
+
+function parseSpecialist(specialist: unknown): string {
+  if (!specialist || !isString(specialist)) {
+    throw new Error("Incorrect or missing specialist");
+  }
+
+  return specialist;
+}
+
+function parseDiagnosisCodes(object: unknown): Array<Diagnosis["code"]> {
+  if (!object || typeof object !== "object" || !("diagnosisCodes" in object)) {
+    // we will just trust the data to be in correct form
+    return [] as Array<Diagnosis["code"]>;
+  }
+
+  return object.diagnosisCodes as Array<Diagnosis["code"]>;
+}
+
+function parseDischarge(discharge: unknown): {
+  date: string;
+  criteria: string;
+} {
+  if (!discharge || typeof discharge !== "object") {
+    throw new Error("Incorrect or missing discharge");
+  }
+
+  if ("date" in discharge && "criteria" in discharge) {
+    return {
+      date: parseDate(discharge.date),
+      criteria: parseDescription(discharge.criteria),
+    };
+  }
+
+  throw new Error("Discharge missing date or criteria");
+}
+
+function parseHealthCheckRating(rating: unknown): HealthCheckRating {
+  if (
+    typeof rating !== "number" ||
+    !Object.values(HealthCheckRating).includes(rating)
+  ) {
+    throw new Error("Incorrect or missing health check rating");
+  }
+
+  return rating;
+}
+
+function parseEmployerName(employerName: unknown): string {
+  if (!employerName || !isString(employerName)) {
+    throw new Error("Incorrect or missing employer name");
+  }
+
+  return employerName;
+}
+
+function parseSickLeave(sickLeave: unknown): {
+  startDate: string;
+  endDate: string;
+} {
+  if (!sickLeave || typeof sickLeave !== "object") {
+    throw new Error("Incorrect or missing sick leave");
+  }
+
+  if ("startDate" in sickLeave && "endDate" in sickLeave) {
+    return {
+      startDate: parseDate(sickLeave.startDate),
+      endDate: parseDate(sickLeave.endDate),
+    };
+  }
+
+  throw new Error("Sick leave missing startDate or endDate");
+}
+
+export { toNewPatient, toNewEntry };
