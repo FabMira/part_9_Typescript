@@ -160,6 +160,7 @@ const PatientInfoPage = ({ patientId }: Props) => {
             <AddEntryForm
               onSubmit={handleAddEntry}
               onCancel={() => setShowAddForm(false)}
+              diagnoses={diagnoses}
             />
           )}
 

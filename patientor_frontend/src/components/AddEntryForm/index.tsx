@@ -11,8 +11,12 @@ import {
   Select,
   MenuItem,
   SelectChangeEvent,
+  Slider,
+  FormLabel,
+  Chip,
+  OutlinedInput,
 } from "@mui/material";
-import { HealthCheckRating } from "../../types";
+import { HealthCheckRating, Diagnosis } from "../../types";
 
 type EntryType = "HealthCheck" | "Hospital" | "OccupationalHealthcare";
 
@@ -54,17 +58,22 @@ type EntryFormData =
 interface AddEntryFormProps {
   onSubmit: (entry: EntryFormData) => void;
   onCancel: () => void;
+  diagnoses: Diagnosis[];
 }
 
-const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
+const AddEntryForm = ({ onSubmit, onCancel, diagnoses }: AddEntryFormProps) => {
   const [entryType, setEntryType] = useState<EntryType>("HealthCheck");
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
   const [specialist, setSpecialist] = useState("");
-  const [diagnosisCodes, setDiagnosisCodes] = useState("");
+  const [selectedDiagnosisCodes, setSelectedDiagnosisCodes] = useState<
+    string[]
+  >([]);
 
   // HealthCheck specific fields
-  const [healthCheckRating, setHealthCheckRating] = useState("");
+  const [healthCheckRating, setHealthCheckRating] = useState<HealthCheckRating>(
+    HealthCheckRating.Healthy
+  );
 
   // Hospital specific fields
   const [dischargeDate, setDischargeDate] = useState("");
@@ -79,6 +88,22 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
     setEntryType(event.target.value as EntryType);
   };
 
+  const handleDiagnosisCodeChange = (
+    event: SelectChangeEvent<typeof selectedDiagnosisCodes>
+  ) => {
+    const value = event.target.value;
+    setSelectedDiagnosisCodes(
+      typeof value === "string" ? value.split(",") : value
+    );
+  };
+
+  const handleHealthCheckRatingChange = (
+    _event: Event,
+    newValue: number | number[]
+  ) => {
+    setHealthCheckRating(newValue as HealthCheckRating);
+  };
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -86,10 +111,7 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
       date,
       description,
       specialist,
-      diagnosisCodes: diagnosisCodes
-        .split(",")
-        .map((code) => code.trim())
-        .filter((code) => code.length > 0),
+      diagnosisCodes: selectedDiagnosisCodes,
     };
 
     let entry: EntryFormData;
@@ -99,7 +121,7 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
         entry = {
           ...baseEntry,
           type: "HealthCheck",
-          healthCheckRating: Number(healthCheckRating) as HealthCheckRating,
+          healthCheckRating: healthCheckRating,
         };
         break;
       case "Hospital":
@@ -136,15 +158,43 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
   const renderTypeSpecificFields = () => {
     switch (entryType) {
       case "HealthCheck":
+        const ratingLabels = {
+          0: "Healthy",
+          1: "Low Risk",
+          2: "High Risk",
+          3: "Critical Risk",
+        };
+
         return (
-          <TextField
-            fullWidth
-            label="Health Check Rating (0-3)"
-            value={healthCheckRating}
-            onChange={(e) => setHealthCheckRating(e.target.value)}
-            margin="normal"
-            placeholder="0 = Healthy, 1 = Low Risk, 2 = High Risk, 3 = Critical Risk"
-          />
+          <Box sx={{ mt: 2, mb: 2, px: 2 }}>
+            <FormLabel component="legend">Health Check Rating</FormLabel>
+            <Box sx={{ mt: 3, mb: 2 }}>
+              <Slider
+                value={healthCheckRating}
+                onChange={handleHealthCheckRatingChange}
+                aria-labelledby="health-check-rating-slider"
+                valueLabelDisplay="auto"
+                valueLabelFormat={(value) =>
+                  ratingLabels[value as keyof typeof ratingLabels]
+                }
+                step={1}
+                marks={[
+                  { value: 0, label: "Healthy" },
+                  { value: 1, label: "Low" },
+                  { value: 2, label: "High" },
+                  { value: 3, label: "Critical" },
+                ]}
+                min={0}
+                max={3}
+                sx={{
+                  mt: 2,
+                  "& .MuiSlider-markLabel": {
+                    fontSize: "0.75rem",
+                  },
+                }}
+              />
+            </Box>
+          </Box>
         );
       case "Hospital":
         return (
@@ -152,10 +202,11 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
             <TextField
               fullWidth
               label="Discharge Date"
+              type="date"
               value={dischargeDate}
               onChange={(e) => setDischargeDate(e.target.value)}
               margin="normal"
-              placeholder="2024-01-01"
+              InputLabelProps={{ shrink: true }}
             />
             <TextField
               fullWidth
@@ -184,18 +235,20 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
             <TextField
               fullWidth
               label="Sick Leave Start Date"
+              type="date"
               value={sickLeaveStartDate}
               onChange={(e) => setSickLeaveStartDate(e.target.value)}
               margin="normal"
-              placeholder="2024-01-01"
+              InputLabelProps={{ shrink: true }}
             />
             <TextField
               fullWidth
               label="Sick Leave End Date"
+              type="date"
               value={sickLeaveEndDate}
               onChange={(e) => setSickLeaveEndDate(e.target.value)}
               margin="normal"
-              placeholder="2024-01-07"
+              InputLabelProps={{ shrink: true }}
             />
           </>
         );
@@ -236,10 +289,11 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
           <TextField
             fullWidth
             label="Date"
+            type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             margin="normal"
-            placeholder="2024-01-01"
+            InputLabelProps={{ shrink: true }}
           />
 
           <TextField
@@ -260,15 +314,37 @@ const AddEntryForm = ({ onSubmit, onCancel }: AddEntryFormProps) => {
 
           {renderTypeSpecificFields()}
 
-          <TextField
-            fullWidth
-            label="Diagnosis Codes (comma separated)"
-            value={diagnosisCodes}
-            onChange={(e) => setDiagnosisCodes(e.target.value)}
-            margin="normal"
-            placeholder="e.g. M24.2, M51.2"
-            helperText="Optional: Enter diagnosis codes separated by commas"
-          />
+          <FormControl fullWidth margin="normal">
+            <InputLabel>Diagnosis Codes (Optional)</InputLabel>
+            <Select
+              multiple
+              value={selectedDiagnosisCodes}
+              onChange={handleDiagnosisCodeChange}
+              input={<OutlinedInput label="Diagnosis Codes (Optional)" />}
+              renderValue={(selected) => (
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                  {selected.map((value) => {
+                    const diagnosis = diagnoses.find((d) => d.code === value);
+                    return (
+                      <Chip
+                        key={value}
+                        label={`${value}${
+                          diagnosis ? ` - ${diagnosis.name}` : ""
+                        }`}
+                        size="small"
+                      />
+                    );
+                  })}
+                </Box>
+              )}
+            >
+              {diagnoses.map((diagnosis) => (
+                <MenuItem key={diagnosis.code} value={diagnosis.code}>
+                  {diagnosis.code} - {diagnosis.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
           <Box sx={{ mt: 3, display: "flex", gap: 2 }}>
             <Button type="submit" variant="contained" color="primary">
