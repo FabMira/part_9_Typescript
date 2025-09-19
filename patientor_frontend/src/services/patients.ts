@@ -19,7 +19,16 @@ const getPatient = async (id: string) => {
   return data;
 };
 
+const addEntry = async (id: string, entry: unknown) => {
+  const { data } = await axios.post<Patient>(
+    `${apiBaseUrl}/patients/${id}/entries`,
+    entry
+  );
+  return data;
+};
+
 export default {
+  addEntry,
   getAll,
   create,
   getPatient,

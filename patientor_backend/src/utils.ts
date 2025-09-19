@@ -96,7 +96,9 @@ const toNewEntry = (object: unknown): Omit<Entry, "id"> => {
       date: parseDate(object.date),
       description: parseDescription(object.description),
       specialist: parseSpecialist(object.specialist),
-      diagnosisCodes: parseDiagnosisCodes(object),
+      ...(parseDiagnosisCodes(object).length > 0 && {
+        diagnosisCodes: parseDiagnosisCodes(object),
+      }),
     };
 
     switch (object.type) {
@@ -144,32 +146,40 @@ const toNewEntry = (object: unknown): Omit<Entry, "id"> => {
 };
 
 function parseDate(date: unknown): string {
-  if (!date || !isString(date)) {
+  if (!date || !isString(date) || date.trim() === "") {
     throw new Error("Incorrect or missing date");
   }
 
-  return date;
+  return date.trim();
 }
 
 function parseDescription(description: unknown): string {
-  if (!description || !isString(description)) {
+  if (!description || !isString(description) || description.trim() === "") {
     throw new Error("Incorrect or missing description");
   }
 
-  return description;
+  return description.trim();
 }
 
 function parseSpecialist(specialist: unknown): string {
-  if (!specialist || !isString(specialist)) {
+  if (!specialist || !isString(specialist) || specialist.trim() === "") {
     throw new Error("Incorrect or missing specialist");
   }
 
-  return specialist;
+  return specialist.trim();
 }
 
 function parseDiagnosisCodes(object: unknown): Array<Diagnosis["code"]> {
   if (!object || typeof object !== "object" || !("diagnosisCodes" in object)) {
-    // we will just trust the data to be in correct form
+    // return empty array if diagnosisCodes is not provided
+    return [] as Array<Diagnosis["code"]>;
+  }
+
+  // Check if diagnosisCodes is provided but empty or null
+  if (
+    !object.diagnosisCodes ||
+    (Array.isArray(object.diagnosisCodes) && object.diagnosisCodes.length === 0)
+  ) {
     return [] as Array<Diagnosis["code"]>;
   }
 
@@ -195,22 +205,27 @@ function parseDischarge(discharge: unknown): {
 }
 
 function parseHealthCheckRating(rating: unknown): HealthCheckRating {
-  if (
-    typeof rating !== "number" ||
-    !Object.values(HealthCheckRating).includes(rating)
-  ) {
-    throw new Error("Incorrect or missing health check rating");
+  if (typeof rating !== "number") {
+    throw new Error("Health check rating must be a number");
+  }
+
+  if (rating < 0 || rating > 3) {
+    throw new Error("Health check rating must be between 0 and 3");
+  }
+
+  if (!Object.values(HealthCheckRating).includes(rating)) {
+    throw new Error("Invalid health check rating value");
   }
 
   return rating;
 }
 
 function parseEmployerName(employerName: unknown): string {
-  if (!employerName || !isString(employerName)) {
+  if (!employerName || !isString(employerName) || employerName.trim() === "") {
     throw new Error("Incorrect or missing employer name");
   }
 
-  return employerName;
+  return employerName.trim();
 }
 
 function parseSickLeave(sickLeave: unknown): {
