@@ -5,7 +5,7 @@ import axios from "axios";
 
 import patientService from "../../services/patients";
 import diagnosesService from "../../services/diagnoses";
-import { Diagnosis, Patient, HealthCheckRating } from "../../types";
+import { Diagnosis, Patient, HealthCheckRating, Entry } from "../../types";
 import HospitalEntry from "../Entries/HospitalEntry";
 import HealthcheckEntry from "../Entries/HealthcheckEntry";
 import OccupationalHealthCareEntry from "../Entries/OccupationalHealthCareEntry";
@@ -42,14 +42,23 @@ const PatientInfoPage = ({ patientId }: Props) => {
     void fetchDiagnoses();
   }, []);
 
-  const handleAddEntry = async (entry: {
-    type: "HealthCheck";
-    date: string;
-    description: string;
-    specialist: string;
-    healthCheckRating: HealthCheckRating;
-    diagnosisCodes?: string[];
-  }) => {
+  const handleAddEntry = async (
+    entry: {
+      type: "HealthCheck" | "Hospital" | "OccupationalHealthcare";
+      date: string;
+      description: string;
+      specialist: string;
+      diagnosisCodes?: string[];
+    } & (
+      | { type: "HealthCheck"; healthCheckRating: HealthCheckRating }
+      | { type: "Hospital"; discharge: { date: string; criteria: string } }
+      | {
+          type: "OccupationalHealthcare";
+          employerName: string;
+          sickLeave?: { startDate: string; endDate: string };
+        }
+    )
+  ) => {
     try {
       await patientService.addEntry(patientId, entry);
 
